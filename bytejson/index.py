@@ -245,7 +245,9 @@ def build_index(json_path: str, index_path: str | None = None) -> str:
         try:
             scanner = _Scanner(buf)
             start = scanner._skip_ws(0)
-            root_id, _ = scanner.parse_value(start, None, None, None, "$")
+            root_id, end = scanner.parse_value(start, None, None, None, "$")
+            if scanner._skip_ws(end) != scanner.length:
+                raise JSONScanError(f"unexpected trailing data at byte offset {end}")
         finally:
             buf.close()
 
