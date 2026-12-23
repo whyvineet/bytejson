@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import os
 
-from bytejson.index import build_index
+import pytest
+
+import bytejson
+from bytejson.index import JSONScanError, build_index
 from bytejson.storage import IndexStorage
 
 
@@ -91,3 +94,12 @@ def test_index_preserves_object_key_order(sample_json_path, sample_data):
         assert actual_keys == expected_keys, f"Expected {expected_keys}, got {actual_keys}"
     finally:
         storage.close()
+
+
+@pytest.mark.parametrize("number", ["01", "007", "-01"])
+def test_open_rejects_numbers_with_leading_zero(tmp_path, number):
+    json_path = tmp_path / "leading-zero.json"
+    json_path.write_text(f'{{"n": {number}}}')
+
+    with pytest.raises(JSONScanError, match="invalid number"):
+        bytejson.open(str(json_path))
